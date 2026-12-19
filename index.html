@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#ff006e">
+<title>Ты Кирилл?</title>
+<meta name="claude:search" content="Шуточная мобильная страница-розыгрыш с вопросом и двумя кнопками Да и Нет. Яркий анимированный градиентный фон, прыгающие буквы, нижняя шторка. После ответа Да экран взрывается салютом, конфетти, радужными лучами, звуком и вибрацией.">
+<meta name="description" content="Ты Кирилл?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff;
+  font-family:"Unbounded",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font-family:inherit;border:0;cursor:pointer}
+
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px 20px calc(28px + env(safe-area-inset-bottom));overflow:hidden;
+  transition:opacity .7s ease,transform .7s ease}
+.screen.hidden{opacity:0;pointer-events:none;transform:scale(1.15)}
+
+/* ---------- SCREEN 1 ---------- */
+#s1{background:linear-gradient(-45deg,#ff006e,#fb5607,#ffbe0b,#06d6a0,#3a86ff,#8338ec,#ff006e);
+  background-size:500% 500%;animation:bgmove 9s ease infinite}
+@keyframes bgmove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+.blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.75;mix-blend-mode:screen;animation:drift 12s ease-in-out infinite alternate}
+.b1{width:60vmax;height:60vmax;background:#ff00c8;top:-20vmax;left:-20vmax}
+.b2{width:50vmax;height:50vmax;background:#00f0ff;bottom:-18vmax;right:-15vmax;animation-duration:15s}
+.b3{width:40vmax;height:40vmax;background:#fff200;top:35%;left:55%;animation-duration:10s}
+.b4{width:35vmax;height:35vmax;background:#7cff00;bottom:10%;left:-10vmax;animation-duration:13s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vw,-6vh) scale(1.2)}100%{transform:translate(-6vw,8vh) scale(.9)}}
+
+.emoji{position:absolute;font-size:9vmin;animation:floaty 6s ease-in-out infinite;opacity:.9;pointer-events:none}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-4vh) rotate(12deg)}}
+
+.content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;width:100%;max-width:640px}
+
+#q{font-size:clamp(44px,14.5vw,140px);font-weight:900;line-height:1.05;text-align:center;letter-spacing:-.02em;
+  margin-bottom:9vh;animation:wobble 2.8s ease-in-out infinite}
+#q .wd{display:inline-block;white-space:nowrap;margin:0 .12em}
+#q .ch{display:inline-block;color:#fff;
+  text-shadow:0 0 18px rgba(255,255,255,.9),4px 4px 0 #ff006e,8px 8px 0 #3a86ff,12px 12px 0 #8338ec,0 0 60px #fff200;
+  animation:bounce 1.4s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-14%) scale(1.08) rotate(-4deg)}70%{transform:translateY(3%) scale(.97)}}
+@keyframes wobble{0%,100%{transform:rotate(-3deg) scale(1)}50%{transform:rotate(3deg) scale(1.05)}}
+
+.btns{display:flex;gap:16px;width:100%}
+.btn{flex:1;height:clamp(80px,13vh,110px);border-radius:28px;font-size:clamp(30px,8.5vw,46px);font-weight:900;color:#fff;
+  text-shadow:0 3px 0 rgba(0,0,0,.25);position:relative;overflow:hidden;
+  transition:transform .12s ease}
+.btn:active{transform:scale(.93)}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:shine 2.4s ease-in-out infinite}
+@keyframes shine{0%{left:-60%}60%,100%{left:130%}}
+.yes{background:linear-gradient(135deg,#00e676,#00b0ff);box-shadow:0 10px 0 #007a55,0 18px 40px rgba(0,230,118,.6);animation:pulse 1.6s ease-in-out infinite}
+.no{background:linear-gradient(135deg,#ff1744,#ff9100);box-shadow:0 10px 0 #9b0f2a,0 18px 40px rgba(255,23,68,.6);animation:pulse 1.6s ease-in-out .8s infinite}
+@keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18) saturate(1.3)}}
+
+/* ---------- SHEET ---------- */
+#overlay{position:fixed;inset:0;background:rgba(10,0,25,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;transition:opacity .35s;z-index:20}
+#overlay.open{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;margin:0 auto;max-width:640px;
+  background:linear-gradient(180deg,#2a0845,#12001f);border-radius:34px 34px 0 0;
+  padding:14px 22px calc(28px + env(safe-area-inset-bottom));text-align:center;
+  box-shadow:0 -12px 70px rgba(255,0,110,.6);border-top:3px solid #ff006e;
+  transform:translateY(115%);transition:transform .5s cubic-bezier(.2,1.25,.35,1)}
+#sheet.open{transform:translateY(0)}
+.handle{width:56px;height:6px;border-radius:3px;background:rgba(255,255,255,.35);margin:0 auto 18px}
+.sheet-title{font-size:clamp(62px,19vw,130px);font-weight:900;line-height:1;margin:8px 0 30px;
+  background:linear-gradient(90deg,#ff006e,#ffbe0b,#06d6a0,#3a86ff,#8338ec,#ff006e);background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(255,0,110,.7));animation:grad 2s linear infinite}
+#sheet.open .sheet-title{animation:grad 2s linear infinite,angry .5s ease-in-out .45s 3}
+@keyframes grad{to{background-position:300% 0}}
+@keyframes angry{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-10px) rotate(-4deg)}75%{transform:translateX(10px) rotate(4deg)}}
+.sorry{width:100%;background:linear-gradient(135deg,#8338ec,#ff006e);box-shadow:0 10px 0 #4b1490,0 18px 40px rgba(131,56,236,.6)}
+
+/* ---------- SCREEN 2 ---------- */
+#s2{background:#000;transition:opacity .7s ease,transform .7s ease,background 1.2s ease}
+#s2 .glow{position:absolute;inset:-20%;background:radial-gradient(circle at 50% 50%,#8338ec 0%,transparent 55%);opacity:0;transition:opacity 1.2s ease,transform 1.2s ease;transform:scale(.6)}
+#s2.st1 .glow{opacity:.45;transform:scale(.9)}
+#s2.st2 .glow{opacity:.8;transform:scale(1.2);background:radial-gradient(circle at 50% 50%,#ff006e 0%,#8338ec 30%,transparent 60%)}
+#s2 .rays{position:absolute;left:50%;top:50%;width:300vmax;height:300vmax;margin:-150vmax 0 0 -150vmax;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.16) 0deg 7deg,transparent 7deg 18deg);
+  opacity:0;transition:opacity 1s;animation:spin 14s linear infinite}
+#s2.st2 .rays{opacity:.35}
+#s2.party .rays{opacity:.55;animation-duration:6s}
+@keyframes spin{to{transform:rotate(360deg)}}
+#s2 .rainbow{position:absolute;left:50%;top:50%;width:300vmax;height:300vmax;margin:-150vmax 0 0 -150vmax;border-radius:50%;opacity:0;transition:opacity .4s;
+  background:conic-gradient(from 0deg,#ff006e,#fb5607,#ffbe0b,#7cff00,#06d6a0,#00f0ff,#3a86ff,#8338ec,#ff00c8,#ff006e);
+  animation:spin 8s linear infinite;filter:saturate(1.4)}
+#s2.party .rainbow{opacity:1}
+#s2 .vignette{position:absolute;inset:0;opacity:0;transition:opacity .4s;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 20%,rgba(0,0,0,.6) 85%)}
+#s2.party .vignette{opacity:1}
+#s2.party{animation:hue 4s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fx{z-index:3}
+#cf{z-index:5}
+
+#shake{position:relative;z-index:4;--a:0;animation:shk .09s linear infinite}
+@keyframes shk{
+  0%{transform:translate(calc(var(--a)*1px),calc(var(--a)*-1px)) rotate(calc(var(--a)*.15deg))}
+  25%{transform:translate(calc(var(--a)*-1px),calc(var(--a)*1px)) rotate(calc(var(--a)*-.15deg))}
+  50%{transform:translate(calc(var(--a)*1px),calc(var(--a)*1px))}
+  75%{transform:translate(calc(var(--a)*-1px),calc(var(--a)*-1px)) rotate(calc(var(--a)*.1deg))}
+  100%{transform:translate(0,0)}}
+
+#final{text-align:center;font-weight:900;line-height:.98;letter-spacing:-.03em}
+#final .w{display:block;font-size:clamp(76px,25vw,230px);opacity:0;transform:scale(5);filter:blur(20px);color:#fff}
+#final .w.in{animation:wordIn .7s cubic-bezier(.17,1.6,.4,1) forwards}
+#final .w.slam{animation:slam .55s cubic-bezier(.2,1.8,.4,1) forwards}
+@keyframes wordIn{0%{opacity:0;transform:scale(5) rotate(-12deg);filter:blur(20px)}100%{opacity:1;transform:scale(1) rotate(0);filter:blur(0)}}
+@keyframes slam{0%{opacity:0;transform:scale(9) rotate(10deg);filter:blur(30px)}60%{opacity:1;transform:scale(.85) rotate(-3deg);filter:blur(0)}100%{opacity:1;transform:scale(1) rotate(0);filter:blur(0)}}
+#final .w{text-shadow:0 0 30px rgba(255,255,255,.8),0 0 80px #ff006e}
+
+#s2.party #final .w{
+  background:linear-gradient(90deg,#fff200,#ff006e,#00f0ff,#7cff00,#ff9100,#fff200);background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+  filter:drop-shadow(0 0 14px #fff) drop-shadow(6px 6px 0 #000);
+  animation:grad 1.4s linear infinite,dance 1s ease-in-out infinite;opacity:1;transform:none}
+#s2.party #final .w:nth-child(2){animation-delay:0s,.15s}
+#s2.party #final .w:nth-child(3){animation-delay:0s,.3s;font-size:clamp(92px,32vw,290px)}
+@keyframes dance{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.12) rotate(3deg)}}
+
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30}
+#flash.go{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+
+#again{position:absolute;z-index:6;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(30px);
+  padding:14px 26px;border-radius:99px;font-size:17px;font-weight:700;color:#fff;
+  background:rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.6);
+  opacity:0;pointer-events:none;transition:opacity .6s,transform .6s}
+#again.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+
+#mute{position:fixed;z-index:40;top:calc(14px + env(safe-area-inset-top));right:14px;width:46px;height:46px;border-radius:50%;
+  background:rgba(0,0,0,.35);color:#fff;font-size:22px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
+@media (min-width:700px){.btns{gap:28px}}
+</style>
+</head>
+<body>
+
+<button id="mute" aria-label="Звук">🔊</button>
+
+<!-- SCREEN 1 -->
+<section id="s1" class="screen">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+  <div class="emoji" style="top:8%;left:8%">🤔</div>
+  <div class="emoji" style="top:12%;right:10%;animation-delay:-2s">👀</div>
+  <div class="emoji" style="bottom:30%;left:6%;animation-delay:-4s">✨</div>
+  <div class="emoji" style="bottom:34%;right:7%;animation-delay:-1s">🧐</div>
+  <div class="content">
+    <h1 id="q">Ты Кирилл?</h1>
+    <div class="btns">
+      <button class="btn yes" id="yes">Да</button>
+      <button class="btn no" id="no">Нет</button>
+    </div>
+  </div>
+</section>
+
+<!-- SHEET -->
+<div id="overlay"></div>
+<div id="sheet" role="dialog" aria-modal="true">
+  <div class="handle"></div>
+  <div class="sheet-title">Не пизди</div>
+  <button class="btn sorry" id="sorry">Не буду</button>
+</div>
+
+<!-- SCREEN 2 -->
+<section id="s2" class="screen hidden">
+  <div class="rainbow"></div>
+  <div class="vignette"></div>
+  <div class="glow"></div>
+  <div class="rays"></div>
+  <canvas id="fx"></canvas>
+  <div id="shake">
+    <h1 id="final"><span class="w">Или</span><span class="w">на</span><span class="w">хуй</span></h1>
+  </div>
+  <canvas id="cf"></canvas>
+  <button id="again">↻ Ещё раз</button>
+</section>
+
+<div id="flash"></div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[(Math.random() * a.length) | 0];
+const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+/* letters */
+const q = $('#q'); const txt = q.textContent; q.textContent = '';
+let li = 0;
+txt.split(' ').forEach(word => { const wd = document.createElement('span'); wd.className = 'wd';
+  [...word].forEach(c => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c;
+    s.style.animationDelay = (li++ * 0.09) + 's'; wd.appendChild(s); });
+  q.appendChild(wd); li++; });
+
+/* ---------- AUDIO ---------- */
+let ac = null, master = null, muted = false;
+function audio() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ac.destination); } catch (e) { ac = null; } }
+  if (ac && ac.state === 'suspended') ac.resume();
+  return ac;
+}
+$('#mute').addEventListener('click', e => { e.stopPropagation(); muted = !muted; $('#mute').textContent = muted ? '🔇' : '🔊'; if (master) master.gain.value = muted ? 0 : 1; });
+function tone(freq, dur, type = 'sine', vol = .2, when = 0) {
+  const a = audio(); if (!a) return; const t = a.currentTime + when;
+  const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
+}
+function riser(dur) {
+  const a = audio(); if (!a) return; const t = a.currentTime;
+  const o = a.createOscillator(), o2 = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
+  o.type = 'sawtooth'; o2.type = 'square';
+  o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(880, t + dur);
+  o2.frequency.setValueAtTime(72, t); o2.frequency.exponentialRampToValueAtTime(890, t + dur);
+  f.type = 'lowpass'; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(6000, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + dur * .95); g.gain.exponentialRampToValueAtTime(.0001, t + dur + .08);
+  o.connect(f); o2.connect(f); f.connect(g); g.connect(master); o.start(t); o2.start(t); o.stop(t + dur + .1); o2.stop(t + dur + .1);
+}
+let noiseBuf = null;
+function boom(vol = .6, dur = .9, cutoff = 900) {
+  const a = audio(); if (!a) return; const t = a.currentTime;
+  if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  n.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.setValueAtTime(cutoff, t); f.frequency.exponentialRampToValueAtTime(60, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + dur);
+}
+function fanfare() {
+  const seq = [523, 659, 784, 1047, 784, 1047, 1319];
+  seq.forEach((fr, i) => { tone(fr, .35, 'square', .07, i * .11); tone(fr / 2, .35, 'triangle', .1, i * .11); });
+  [523, 659, 784, 1047].forEach(fr => tone(fr, 1.6, 'sawtooth', .05, seq.length * .11));
+}
+
+/* ---------- CANVASES ---------- */
+const fx = $('#fx'), cx = fx.getContext('2d'), cf = $('#cf'), cc = cf.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+  [fx, cf].forEach(c => { c.width = W * DPR; c.height = H * DPR; c.getContext('2d').setTransform(DPR, 0, 0, DPR, 0, 0); });
+}
+resize(); addEventListener('resize', resize);
+
+const rockets = [], parts = [], conf = [];
+const G = .12, MAXP = 2200;
+const COLORS = ['#ff006e', '#fb5607', '#ffbe0b', '#7cff00', '#06d6a0', '#00f0ff', '#3a86ff', '#8338ec', '#ff00c8', '#ffffff'];
+
+function launch(x) {
+  x = x ?? rand(W * .12, W * .88);
+  const ty = rand(H * .08, H * .45);
+  const vy = -Math.sqrt(2 * G * (H - ty));
+  rockets.push({ x, y: H + 10, vx: rand(-1.2, 1.2), vy, hue: rand(0, 360) });
+  tone(rand(500, 800), .5, 'sine', .03);
+}
+function explode(x, y, hue, big = 1) {
+  const type = pick(['sphere', 'sphere', 'ring', 'willow', 'multi', 'heart']);
+  const n = Math.min((type === 'willow' ? 110 : 140) * big, MAXP - parts.length);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + rand(-.05, .05);
+    let sp = rand(1.5, 6.5) * Math.min(W, H) / 700 * big;
+    let vx, vy;
+    if (type === 'ring') { sp = 5 * Math.min(W, H) / 700 * big; vx = Math.cos(a) * sp; vy = Math.sin(a) * sp * .55; }
+    else if (type === 'heart') {
+      const t = a, hx = 16 * Math.pow(Math.sin(t), 3), hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      const k = .32 * Math.min(W, H) / 700 * big; vx = hx * k; vy = hy * k;
+    } else { vx = Math.cos(a) * sp; vy = Math.sin(a) * sp; }
+    const h = type === 'multi' ? rand(0, 360) : type === 'willow' ? 45 : hue + rand(-15, 15);
+    parts.push({ x, y, vx, vy, h, l: type === 'willow' ? 70 : 60, life: 1,
+      decay: type === 'willow' ? rand(.006, .01) : rand(.012, .022), r: rand(1.6, 3.2), fr: type === 'willow' ? .965 : .975, tw: Math.random() < .3 });
+  }
+  boom(.35 * big, .7, 1200);
+}
+function confettiBurst(x, y, n, dir) {
+  for (let i = 0; i < n; i++) {
+    const ang = dir + rand(-.45, .45), sp = rand(9, 20) * Math.min(W, H) / 700 + 4;
+    conf.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, w: rand(7, 13), h: rand(10, 20),
+      rot: rand(0, 6.28), vr: rand(-.3, .3), tilt: rand(0, 6.28), vt: rand(.08, .25), c: pick(COLORS), drag: rand(.94, .97) });
+  }
+}
+function confettiRain(n) {
+  for (let i = 0; i < n; i++) conf.push({ x: rand(0, W), y: rand(-60, -10), vx: rand(-1, 1), vy: rand(1, 3),
+    w: rand(7, 12), h: rand(10, 18), rot: rand(0, 6.28), vr: rand(-.2, .2), tilt: rand(0, 6.28), vt: rand(.08, .2), c: pick(COLORS), drag: .99 });
+}
+
+let running = false;
+function frame() {
+  if (!running) return;
+  // fireworks with trails
+  cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = 'rgba(0,0,0,.22)'; cx.fillRect(0, 0, W, H);
+  cx.globalCompositeOperation = 'lighter';
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    const r = rockets[i]; r.x += r.vx; r.y += r.vy; r.vy += G;
+    cx.fillStyle = `hsl(${r.hue},100%,75%)`; cx.beginPath(); cx.arc(r.x, r.y, 2.6, 0, 6.28); cx.fill();
+    if (parts.length < MAXP && Math.random() < .8) parts.push({ x: r.x, y: r.y, vx: rand(-.4, .4), vy: rand(.5, 1.5), h: 40, l: 70, life: .6, decay: .04, r: 1.4, fr: .95 });
+    if (r.vy >= -.6) { explode(r.x, r.y, r.hue, r.big || 1); rockets.splice(i, 1); }
+  }
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.vx *= p.fr; p.vy *= p.fr; p.vy += .05; p.x += p.vx; p.y += p.vy; p.life -= p.decay;
+    if (p.life <= 0) { parts.splice(i, 1); continue; }
+    const al = p.tw ? p.life * (Math.random() < .5 ? 1 : .2) : p.life;
+    cx.fillStyle = `hsla(${p.h},100%,${p.l}%,${al})`; cx.beginPath(); cx.arc(p.x, p.y, p.r * (.4 + p.life * .6), 0, 6.28); cx.fill();
+  }
+  // confetti
+  cc.clearRect(0, 0, W, H);
+  for (let i = conf.length - 1; i >= 0; i--) {
+    const c = conf[i]; c.vx *= c.drag; c.vy = c.vy * c.drag + .25; c.x += c.vx + Math.sin(c.tilt) * .8; c.y += c.vy; c.rot += c.vr; c.tilt += c.vt;
+    if (c.y > H + 40) { conf.splice(i, 1); continue; }
+    cc.save(); cc.translate(c.x, c.y); cc.rotate(c.rot); cc.scale(1, Math.cos(c.tilt));
+    cc.fillStyle = c.c; cc.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); cc.restore();
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- FLOW ---------- */
+const s1 = $('#s1'), s2 = $('#s2'), sheet = $('#sheet'), overlay = $('#overlay'), shake = $('#shake'), words = [...document.querySelectorAll('#final .w')];
+let timers = [], loops = [];
+const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+const every = (ms, fn) => loops.push(setInterval(fn, ms));
+const amp = v => shake.style.setProperty('--a', v);
+
+$('#no').addEventListener('click', () => { audio(); vib([80, 60, 80]); tone(180, .25, 'square', .12); tone(140, .35, 'square', .12, .15); sheet.classList.add('open'); overlay.classList.add('open'); });
+$('#sorry').addEventListener('click', () => { vib(30); tone(660, .12, 'sine', .1); sheet.classList.remove('open'); overlay.classList.remove('open'); });
+
+$('#yes').addEventListener('click', start);
+
+function start() {
+  audio();
+  s1.classList.add('hidden'); s2.classList.remove('hidden');
+  running = true; requestAnimationFrame(frame);
+  amp(0);
+
+  // escalating vibration (~3.6s), then the hit
+  vib([40, 460, 50, 380, 60, 300, 70, 230, 80, 180, 100, 140, 120, 110, 140, 80, 170, 60, 200, 40, 240, 30, 300]);
+  riser(3.6);
+  // heartbeat
+  [0, .5, .9, 1.25, 1.55, 1.8, 2.0, 2.2, 2.38, 2.54, 2.7, 2.84, 2.98, 3.1, 3.22, 3.33, 3.43].forEach((t, i) => at(t * 1000, () => tone(60 + i * 6, .18, 'sine', .35)));
+
+  let a = 0; const ampLoop = setInterval(() => { a = Math.min(a + .35, 7); amp(a.toFixed(2)); }, 120); loops.push(ampLoop);
+
+  at(500, () => s2.classList.add('st1'));
+  at(900, () => launch(W * .3));
+  at(1300, () => { words[0].classList.add('in'); tone(330, .3, 'square', .1); boom(.25, .4, 500); confettiBurst(W / 2, H * .45, 25, -Math.PI / 2); });
+  at(1900, () => launch(W * .7));
+  at(2400, () => { s2.classList.add('st2'); words[1].classList.add('in'); tone(440, .3, 'square', .12); boom(.35, .5, 600); launch(W * .2); launch(W * .8); confettiBurst(W / 2, H * .5, 40, -Math.PI / 2); });
+  at(3000, () => { launch(); launch(); });
+
+  // THE HIT
+  at(3600, () => {
+    clearInterval(ampLoop);
+    words[2].classList.add('slam');
+    $('#flash').classList.remove('go'); void $('#flash').offsetWidth; $('#flash').classList.add('go');
+    vib([500, 80, 300, 80, 300, 80, 900]);
+    boom(1, 1.6, 2500); fanfare();
+    amp(18);
+    at(250, () => amp(10)); at(550, () => amp(4)); at(900, () => amp(0));
+    s2.classList.add('party');
+    for (let i = 0; i < 8; i++) at(i * 90, () => launch());
+    confettiBurst(0, H, 120, -Math.PI / 3);
+    confettiBurst(W, H, 120, -Math.PI * 2 / 3);
+    confettiBurst(W / 2, H, 80, -Math.PI / 2);
+
+    every(380, () => { launch(); if (Math.random() < .35) { launch(); launch(); } });
+    every(200, () => { if (conf.length < 500) confettiRain(6); });
+    every(2600, () => { confettiBurst(0, H, 70, -Math.PI / 3); confettiBurst(W, H, 70, -Math.PI * 2 / 3); });
+    let pulses = 0; const vp = setInterval(() => { vib([60, 90, 60]); if (++pulses > 10) clearInterval(vp); }, 900); loops.push(vp);
+  });
+  at(4500, () => { for (let i = 0; i < 6; i++) at(i * 120, () => launch(W * (i + .5) / 6)); });
+  at(7500, () => $('#again').classList.add('show'));
+}
+
+// tap anywhere on screen 2 = firework there
+s2.addEventListener('pointerdown', e => {
+  if (e.target.id === 'again' || !running) return;
+  explode(e.clientX, e.clientY, rand(0, 360), 1); confettiBurst(e.clientX, e.clientY, 25, -Math.PI / 2); vib(40);
+});
+
+$('#again').addEventListener('click', e => {
+  e.stopPropagation();
+  timers.forEach(clearTimeout); loops.forEach(clearInterval); timers = []; loops = [];
+  vib(0); running = false; rockets.length = parts.length = conf.length = 0;
+  cx.clearRect(0, 0, W, H); cc.clearRect(0, 0, W, H);
+  s2.className = 'screen hidden'; words.forEach(w => w.className = 'w'); amp(0);
+  $('#again').classList.remove('show');
+  s1.classList.remove('hidden');
+});
+})();
+</script>
+</body>
+</html>
